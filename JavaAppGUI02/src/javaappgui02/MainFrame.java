@@ -10,6 +10,8 @@ import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.ScrollPane;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import javax.swing.ButtonGroup;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
@@ -17,23 +19,32 @@ import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 
 /**
  *
  * @author Administrator
  */
-public class MainFrame extends JFrame {
+public class MainFrame extends JFrame implements ActionListener, ListSelectionListener {
     JLabel jl1, jl2;
     JTextField tf1, tf2;
     JList listSports;
+    DefaultListModel dlm;
     JRadioButton jrb1, jrb2;
     JLabel jl3, jl4;
     JCheckBox chk1, chk2, chk3, chk4;
     JButton b1, b2, b3;
+    
+    PictureFrame pf;
+    
+    JTextField tfListText;
+    JButton bAddList, bDelList;
     
     MainFrame() {
         super();
@@ -48,7 +59,8 @@ public class MainFrame extends JFrame {
     }
     
     private void createGUI() {
-        setSize(500, 340);
+        pf = null;
+        setSize(500, 380);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLayout(new GridBagLayout());
         GridBagConstraints c = new GridBagConstraints();
@@ -67,7 +79,7 @@ public class MainFrame extends JFrame {
         upLeftP.add(jl2);
         upLeftP.add(tf2);
          
-        DefaultListModel dlm = new DefaultListModel();
+        dlm = new DefaultListModel();
         dlm.addElement("Κολύμβηση");
         dlm.addElement("Τρέξιμο");
         dlm.addElement("Άλμα εις μήκος");
@@ -80,6 +92,18 @@ public class MainFrame extends JFrame {
         listSports.setVisibleRowCount(4);
         ScrollPane sp = new ScrollPane();
         sp.add(listSports);
+        
+        
+        tfListText = new JTextField();
+        bAddList = new JButton("Προσθήκη");
+        bDelList = new JButton("Διαγραφή");
+        JPanel listControlP = new JPanel();
+        listControlP.setLayout(new GridLayout(2,2));
+        listControlP.add(new JLabel(""));
+        listControlP.add(bDelList);
+        listControlP.add(tfListText);
+        listControlP.add(bAddList);
+        
         
         JPanel fyloP = new JPanel();
         fyloP.setLayout(new GridLayout(2,2));
@@ -124,7 +148,7 @@ public class MainFrame extends JFrame {
         downButtonP.setLayout(new GridLayout(1,3));
         b1 = new JButton("Φύλο");
         b2 = new JButton("Γλώσσα");
-        b3 = new JButton("Κλείσιμο");
+        b3 = new JButton("Εικόνες");
         downButtonP.add(b1);
         downButtonP.add(b2);
         downButtonP.add(b3);
@@ -147,25 +171,42 @@ public class MainFrame extends JFrame {
         c.gridheight = 2;
         add(sp, c);
         
-        c.gridx = 0;
+        c.gridx = 1;
         c.gridy = 2;
+        c.gridheight = 2;
+        add(listControlP, c);
+        
+                
+        c.gridx = 0;
+        c.gridy = 4;
         c.gridheight = 2;
         add(fyloP, c);
         
         c.gridx = 1;
-        c.gridy = 2;
+        c.gridy = 4;
         c.gridheight = 2;
         add(glossaP, c);        
         
         c.gridx = 0;
-        c.gridy = 4;
+        c.gridy = 6;
         c.gridwidth = 2;
         c.gridheight = 1;
         add(downButtonP, c);
         
+        b1.addActionListener(this);
+        b2.addActionListener(this);
+        b3.addActionListener(this);
+        
+        bAddList.addActionListener(this);
+        bDelList.addActionListener(this);
+        
+        jrb1.addActionListener(this);
+        jrb2.addActionListener(this);
+        
+        listSports.addListSelectionListener(this);
         //pack();
     }
-    
+    /*
     private void createGUIOld() {
         setSize(300, 300);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -278,6 +319,92 @@ public class MainFrame extends JFrame {
         
         pack();
     }
+    */
     
+    public void actionPerformed(ActionEvent e) {
+        JButton b;
+        JRadioButton jrb;
+        
+        //Δες αν πατήθηκε κουμπί
+        if (e.getSource() instanceof JButton) {
+            b = (JButton)e.getSource();
+            if (b==b1) {
+                if (jrb1.isSelected())
+                    System.out.println("Exeis epileksei Antra");
+                else
+                    System.out.println("Exeis epileksei gynaika");
+            }
+            else 
+                if (b==b2) {
+                    String s="";
+                
+                    if (chk1.isSelected())
+                        s = (s.equals(""))? s + "Java":  s + ",Java";
+                    if (chk2.isSelected())
+                        s = (s.equals(""))? s + "Python":  s + ",Python";
+                    if (chk3.isSelected())
+                        s = (s.equals(""))? s + "PHP":  s + ",PHP";
+                    if (chk4.isSelected())
+                        s = (s.equals(""))? s + "C++":  s + ",C++";
+                        
+                    if (s.equals(""))
+                        System.out.println("Δεν έχεις επιλέξει καμία γλώσσα");
+                    else
+                        System.out.println("Έχεις επιλέξει: "+s);
+                }
+                else if (b==bAddList) {
+                    String a = JOptionPane.showInputDialog(this, "Δώσε κείμενο να προσθέσω στη λίστα", "Εισαγωγή", JOptionPane.QUESTION_MESSAGE);
+                    if (a==null || a.trim().equals("")) { //Δεν έγραψε ή πάτησε Cancel
+                        JOptionPane.showMessageDialog(this, "Πρέπει να πληκτρολογήσεις τη νέα τιμή και να πατήσεις ΟΚ!", "Ενημέρωση", JOptionPane.INFORMATION_MESSAGE);
+                    } else { //Μου έγραψε κάτι
+                        //System.out.println(a);
+                        dlm.addElement(a);
+                    }
+                     
+                }
+                else if (b==bDelList) {
+                    System.out.println("Πάτησες Διαγραφή από τη λίστα");
+                    int i = listSports.getSelectedIndex();
+                    if (i==-1) { //Δεν επιλέχθηκε τίποτα
+                        JOptionPane.showMessageDialog(this, "Πρέπει να επιλέξεις κάτι από τη λίστα και μετά να πατήσεις Διαγραφή!", "Ενημέρωση", JOptionPane.INFORMATION_MESSAGE);
+                    }
+                    else { //Επιλέχτηκε κάτι και πρέπει να το σβήσω
+                        String a = (String)listSports.getSelectedValue();
+                        int answer = JOptionPane.showConfirmDialog(this, "Θέλεις σίγουρα να διαγράψεις το στοιχείο \""+a+"\" από τη λίστα?", "Επιβεβαίωση", JOptionPane.YES_NO_OPTION);
+                        if (answer==JOptionPane.YES_OPTION)
+                            dlm.removeElementAt(i);
+                    }
+                }
+                else if (b==b3) {
+                    //Αν δεν έχει φτιαχτεί, δημιούργησέ το
+                    if (pf==null) {
+                        pf = new PictureFrame(this, "Εικόνες");
+                        pf.setVisible(true);
+                        pf.setResizable(false);
+                    }
+                    else { //Αν έχει φτιαχτεί, εμφάνισέ το
+                        pf.setVisible(true);
+                    }
+                    //dispose();
+                    //System.exit(0);
+                }
+        }
+        else //Δες αν επιλέχθηκε κάποιο radio button
+            if (e.getSource() instanceof JRadioButton) {
+                jrb = (JRadioButton)e.getSource();
+                if (jrb==jrb1)
+                    System.out.println("Epelekses Gynaika");
+                else
+                    System.out.println("Epelekses antra");
+            }
+            else
+                System.out.println("kati allo egine");
+    }
+    
+    public void valueChanged(ListSelectionEvent e) {
+        String s = (String)listSports.getSelectedValue();
+        System.out.println(s);
+        tfListText.setText(s);
+    }
     
 }
